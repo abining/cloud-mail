@@ -258,6 +258,15 @@
                 </div>
               </div>
               <div class="setting-item">
+                <div><span>Gotify</span></div>
+                <div class="forward">
+                  <span>{{ setting.gotifyStatus === 0 ? $t('enabled') : $t('disabled') }}</span>
+                  <el-button class="opt-button" size="small" type="primary" @click="openGotifySetting">
+                    <Icon icon="fluent:settings-48-regular" width="18" height="18"/>
+                  </el-button>
+                </div>
+              </div>
+              <div class="setting-item">
                 <div><span>{{ $t('otherEmail') }}</span></div>
                 <div class="forward">
                   <span>{{ setting.forwardStatus === 0 ? $t('enabled') : $t('disabled') }}</span>
@@ -567,6 +576,36 @@
             <el-switch v-model="tgBotStatus" :active-value="0" :inactive-value="1" :active-text="$t('enable')"
                        :inactive-text="$t('disable')"/>
             <el-button :loading="settingLoading" type="primary" @click="tgBotSave">
+              {{ $t('save') }}
+            </el-button>
+          </div>
+        </template>
+      </el-dialog>
+      <el-dialog
+          v-model="gotifySettingShow"
+          class="forward-dialog"
+      >
+        <template #header>
+          <div class="forward-head">
+            <span class="forward-set-title">Gotify</span>
+            <el-tooltip effect="dark" :content="$t('gotifyDesc')">
+              <Icon class="warning" icon="fe:warning" width="18" height="18"/>
+            </el-tooltip>
+          </div>
+        </template>
+        <div class="forward-set-body">
+          <el-input :placeholder="$t('gotifyUrlPlaceholder')" v-model="gotifyUrl"></el-input>
+          <el-input :placeholder="setting.gotifyToken || $t('gotifyTokenPlaceholder')" v-model="gotifyToken"></el-input>
+          <div class="tg-msg-label">
+            <span>{{ $t('gotifyPriority') }}</span>
+            <el-input-number v-model="gotifyPriority" :min="0" :max="10" />
+          </div>
+        </div>
+        <template #footer>
+          <div class="dialog-footer">
+            <el-switch v-model="gotifyStatus" :active-value="0" :inactive-value="1" :active-text="$t('enable')"
+                       :inactive-text="$t('disable')"/>
+            <el-button :loading="settingLoading" type="primary" @click="gotifySave">
               {{ $t('save') }}
             </el-button>
           </div>
@@ -921,6 +960,11 @@ const tgChatId = ref([])
 const customDomain = ref('')
 const tgBotStatus = ref(0)
 const tgBotToken = ref('')
+const gotifySettingShow = ref(false)
+const gotifyStatus = ref(0)
+const gotifyToken = ref('')
+const gotifyUrl = ref('')
+const gotifyPriority = ref(5)
 const forwardEmail = ref([])
 const forwardStatus = ref(0)
 const emailColumnWidth = ref(0)
@@ -1068,6 +1112,14 @@ function openTgSetting() {
   tgSettingShow.value = true
 }
 
+function openGotifySetting() {
+  gotifyStatus.value = setting.value.gotifyStatus
+  gotifyToken.value = ''
+  gotifyUrl.value = setting.value.gotifyUrl
+  gotifyPriority.value = setting.value.gotifyPriority ?? 5
+  gotifySettingShow.value = true
+}
+
 function openNoticePopupSetting() {
   noticePopupShow.value = true
 }
@@ -1204,6 +1256,16 @@ function tgBotSave() {
     tgMsgTo: tgMsgTo.value
   }
   if (tgBotToken.value) form.tgBotToken = tgBotToken.value
+  editSetting(form)
+}
+
+function gotifySave() {
+  const form = {
+    gotifyStatus: gotifyStatus.value,
+    gotifyUrl: gotifyUrl.value,
+    gotifyPriority: gotifyPriority.value
+  }
+  if (gotifyToken.value) form.gotifyToken = gotifyToken.value
   editSetting(form)
 }
 
@@ -1442,6 +1504,7 @@ function change(e) {
   delete settingForm.s3AccessKey
   delete settingForm.s3SecretKey
   delete settingForm.tgBotToken
+  delete settingForm.gotifyToken
   delete settingForm.resendTokens
   editSetting(settingForm, false)
 }
@@ -1485,6 +1548,7 @@ function editSetting(settingForm, refreshStatus = true) {
     resendTokenFormShow.value = false
     turnstileShow.value = false
     tgSettingShow.value = false
+    gotifySettingShow.value = false
     thirdEmailShow.value = false
     forwardRulesShow.value = false
     addVerifyCountShow.value = false
